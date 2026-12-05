@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151923">
+<meta name="description" content="Calculatrice scientifique moderne et hors ligne">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Calculator — Roger</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1119;--panel:#171e2b;--key:#202a3a;--muted:#9aa8bc;--accent:#9b8cff;--green:#25b98a;--red:#ed6474}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#20283a 0,#0d1119 58%);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f6f7fb;min-height:100vh;display:flex;justify-content:center;padding:18px 14px calc(20px + env(safe-area-inset-bottom))}
+.app{width:min(100%,470px);display:flex;flex-direction:column;gap:14px}.top{display:flex;justify-content:space-between;align-items:center}.brand{font-weight:850;letter-spacing:.12em;font-size:18px}.sub{font-size:12px;color:var(--muted);margin-top:2px}.pill{font-size:11px;color:#8ce6c8;border:1px solid #286c5a;border-radius:30px;padding:6px 10px}
+.display{background:linear-gradient(145deg,#1b2433,#121823);border:1px solid #2b3546;border-radius:22px;padding:20px;min-height:166px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 16px 40px #0005}
+.expression{color:#aab5c7;text-align:right;min-height:30px;overflow-wrap:anywhere;font-size:20px}.answer{text-align:right;font-size:clamp(34px,9vw,48px);font-weight:650;overflow-wrap:anywhere;margin-top:8px}.error{color:#ff8290;font-size:13px;text-align:right}
+.toolbar{display:flex;justify-content:space-between;align-items:center}.switch{display:flex;gap:5px;background:#171e2b;padding:4px;border-radius:12px}.switch button{border:0;background:transparent;color:var(--muted);padding:8px 12px;border-radius:9px;font-weight:650}.switch button.active{background:#34304f;color:#d9d3ff}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.keys.science{grid-template-columns:repeat(4,1fr)}button.key{border:1px solid #303b4e;background:var(--key);color:#f5f6fa;border-radius:15px;min-height:62px;font-size:21px;font-weight:600;box-shadow:0 4px 0 #101620;touch-action:manipulation}button.key:active{transform:translateY(2px);box-shadow:0 2px 0 #101620}button.key.fn{color:#c5bbff;background:#28253c}button.key.op{color:#c6bbff;background:#29263e}button.key.danger{color:#ff9ba5;background:#38232d}button.key.equal{background:linear-gradient(135deg,#7868e8,#9a79ed);border:0;color:white;font-size:25px}.key.wide{grid-column:span 2}
+.panel{background:#171e2b;border:1px solid #293447;border-radius:18px;padding:14px}.panelhead{display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px}.panel button{background:transparent;border:0;color:#bcb0ff}.history-list{display:grid;gap:9px;max-height:180px;overflow:auto}.entry{display:flex;justify-content:space-between;gap:12px;text-align:left;background:#202a3a;border-radius:10px;padding:10px;border:0;color:white}.entry small{color:var(--muted)}.foot{text-align:center;color:#77869b;font-size:11px;padding:3px}
+@media(max-height:730px){button.key{min-height:52px}.app{gap:10px}.display{min-height:135px;padding:16px}}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top"><div><div class="brand">CALCULATOR</div><div class="sub">Calculatrice intelligente</div></div><span class="pill">Hors ligne</span></header>
+<section class="display" aria-live="polite"><div class="expression" id="expr"> </div><div class="answer" id="answer">0</div><div class="error" id="error"></div></section>
+<div class="toolbar"><strong>Clavier</strong><div class="switch"><button id="standard" class="active">Standard</button><button id="scientific">Scientifique</button></div></div>
+<section class="keys science" id="scienceKeys" hidden>
+<button class="key fn" data-v="sin(">sin</button><button class="key fn" data-v="cos(">cos</button><button class="key fn" data-v="tan(">tan</button><button class="key fn" data-v="sqrt(">√</button>
+<button class="key fn" data-v="log(">log</button><button class="key fn" data-v="ln(">ln</button><button class="key fn" data-v="pi">π</button><button class="key fn" data-v="e">e</button>
+<button class="key fn" data-v="^2">x²</button><button class="key fn" data-v="^">xʸ</button><button class="key fn" data-v="(">(</button><button class="key fn" data-v=")">)</button>
+</section>
+<section class="keys" id="keys">
+<button class="key danger" data-action="clear">AC</button><button class="key fn" data-v="%">%</button><button class="key fn" data-v="(">(</button><button class="key danger" data-action="delete">DEL</button>
+<button class="key" data-v="7">7</button><button class="key" data-v="8">8</button><button class="key" data-v="9">9</button><button class="key op" data-v="/">÷</button>
+<button class="key" data-v="4">4</button><button class="key" data-v="5">5</button><button class="key" data-v="6">6</button><button class="key op" data-v="*">×</button>
+<button class="key" data-v="1">1</button><button class="key" data-v="2">2</button><button class="key" data-v="3">3</button><button class="key op" data-v="-">−</button>
+<button class="key" data-v="0">0</button><button class="key" data-v=".">.</button><button class="key fn" data-v=")">)</button><button class="key op" data-v="+">+</button>
+<button class="key equal wide" data-action="equals">= Calculer</button><button class="key fn" data-action="copy">Copier</button>
+</section>
+<section class="panel"><div class="panelhead"><span>Historique</span><button id="clearHistory">Effacer</button></div><div class="history-list" id="history"><small style="color:#9aa8bc">Tes calculs apparaîtront ici.</small></div></section>
+<div class="foot">Calculator · Roger · Calculs conservés sur cet appareil</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let expression="",lastResult="0",isScientific=false;
+let history=JSON.parse(localStorage.getItem("calc-history")||"[]");
+function render(){ $("expr").textContent=expression||" ";$("answer").textContent=lastResult;$("error").textContent="";renderHistory();}
+function renderHistory(){const box=$("history");box.innerHTML="";if(!history.length){box.innerHTML='<small style="color:#9aa8bc">Tes calculs apparaîtront ici.</small>';return;}history.slice(0,20).forEach(item=>{const b=document.createElement("button");b.className="entry";const a=document.createElement("small");a.textContent=item.e;const r=document.createElement("strong");r.textContent=item.r;b.append(a,r);b.onclick=()=>{expression=item.e;lastResult=item.r;render()};box.append(b)});}
+function tokenize(s){const re=/\s*(sqrt|sin|cos|tan|log|ln|pi|e|(?:\d+(?:\.\d*)?|\.\d+)|[()+\-*/^%])\s*/gy;let out=[],i=0;while(i<s.length){re.lastIndex=i;const m=re.exec(s);if(!m)throw Error("Expression invalide");out.push(m[1]);i=re.lastIndex;}return out;}
+function evaluate(s){let t=tokenize(s),i=0;const peek=()=>t[i],take=()=>t[i++];
+function primary(){let x=take();if(x===undefined)throw Error("Expression incomplète");if(x==="+")return primary();if(x==="-")return-primary();if(x==="("){let v=sum();if(take()!==")")throw Error("Parenthèse manquante");return v}
+if(["sqrt","sin","cos","tan","log","ln"].includes(x)){if(take()!=="(")throw Error("Parenthèse manquante");let v=sum();if(take()!==")")throw Error("Parenthèse manquante");let f={sqrt:Math.sqrt,sin:n=>Math.sin(n*Math.PI/180),cos:n=>Math.cos(n*Math.PI/180),tan:n=>Math.tan(n*Math.PI/180),log:Math.log10,ln:Math.log}[x];return f(v)}
+if(x==="pi")return Math.PI;if(x==="e")return Math.E;let n=Number(x);if(!Number.isFinite(n))throw Error("Nombre invalide");return n}
+function power(){let v=primary();if(peek()==="^"){take();v=Math.pow(v,power())}while(peek()==="%"){take();v/=100}return v}
+function product(){let v=power();while(peek()==="*"||peek()==="/"){let op=take(),b=power();v=op==="*"?v*b:v/b}return v}
+function sum(){let v=product();while(peek()==="+"||peek()==="-"){let op=take(),b=product();v=op==="+"?v+b:v-b}return v}
+let v=sum();if(i!==t.length||!Number.isFinite(v))throw Error("Calcul impossible");return Number(v.toPrecision(12)).toString();}
+function append(v){expression+=v;$("expr").textContent=expression;$("error").textContent="";}
+function clear(){expression="";lastResult="0";render()}
+function equals(){try{const r=evaluate(expression);lastResult=r;history.unshift({e:expression,r});history=history.slice(0,50);localStorage.setItem("calc-history",JSON.stringify(history));expression=r;render()}catch(e){$("error").textContent=e.message||"Calcul impossible"}}
+$("keys").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.v!==undefined)append(b.dataset.v);else if(b.dataset.action==="clear")clear();else if(b.dataset.action==="delete"){expression=expression.slice(0,-1);render()}else if(b.dataset.action==="equals")equals();else if(b.dataset.action==="copy")navigator.clipboard?.writeText(lastResult).then(()=>{$("error").textContent="Résultat copié";}).catch(()=>{$("error").textContent="Copie non disponible";});});
+$("scienceKeys").addEventListener("click",e=>{const b=e.target.closest("button");if(b)append(b.dataset.v)});
+$("standard").onclick=()=>{isScientific=false;$("standard").classList.add("active");$("scientific").classList.remove("active");$("scienceKeys").hidden=true};
+$("scientific").onclick=()=>{isScientific=true;$("scientific").classList.add("active");$("standard").classList.remove("active");$("scienceKeys").hidden=false};
+$("clearHistory").onclick=()=>{history=[];localStorage.removeItem("calc-history");renderHistory()};
+document.addEventListener("keydown",e=>{if(/^[0-9.+\-*/()%]$/.test(e.key))append(e.key);else if(e.key==="Enter")equals();else if(e.key==="Backspace"){expression=expression.slice(0,-1);render()}else if(e.key==="Escape")clear()});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));render();
+</script>
+</body></html>
